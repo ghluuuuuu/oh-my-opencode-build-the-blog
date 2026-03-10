@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+
+{% block page_header %}评论管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">评论列表</h4>
+    <div>
+        <a href="/admin/comments" class="btn {% if filter_approved is none %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm">
+            全部
+        </a>
+        <a href="/admin/comments?is_approved=true" class="btn {% if filter_approved == true %}btn-success{% else %}btn-outline-success{% endif %} btn-sm">
+            已审核
+        </a>
+        <a href="/admin/comments?is_approved=false" class="btn {% if filter_approved == false %}btn-warning{% else %}btn-outline-warning{% endif %} btn-sm">
+            待审核
+        </a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th width="50">ID</th>
+                    <th>评论者</th>
+                    <th>评论内容</th>
+                    <th>所属文章</th>
+                    <th>状态</th>
+                    <th>时间</th>
+                    <th width="180">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.id }}</td>
+                    <td>
+                        <strong>{{ comment.author_name }}</strong>
+                        {% if comment.author_email %}
+                        <br><small class="text-muted">{{ comment.author_email }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ comment.content[:100] }}{% if comment.content|length > 100 %}...{% endif %}
+                    </td>
+                    <td>
+                        {% if comment.article_title and comment.article_title != "Unknown" %}
+                        <a href="/article/{{ comment.article_slug }}" target="_blank">
+                            {{ comment.article_title[:30] }}{% if comment.article_title|length > 30 %}...{% endif %}
+                        </a>
+                        {% else %}
+                        <em>文章已删除</em>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if comment.is_approved %}
+                        <span class="badge bg-success">已审核</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">待审核</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small>{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </td>
+                    <td>
+                        {% if not comment.is_approved %}
+                        <form action="/admin/comments/{{ comment.id }}/approve" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-success" title="通过">
+                                <i class="bi bi-check-circle"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <form action="/admin/comments/{{ comment.id }}/reject" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-warning" title="取消审核">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                        <form action="/admin/comments/{{ comment.id }}/delete" method="post" style="display: inline;" onsubmit="return confirm('确定要删除此评论吗？')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">暂无评论</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if total_pages > 1 %}
+    <div class="card-footer">
+        <nav>
+            <ul class="pagination justify-content-center mb-0">
+                {% if current_page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page - 1 }}&is_approved={{ filter_approved }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == current_page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ p }}&is_approved={{ filter_approved }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                
+                {% if current_page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page + 1 }}&is_approved={{ filter_approved }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

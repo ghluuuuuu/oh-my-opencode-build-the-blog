@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        {% if filter_column %}
+        <div class="alert alert-info">
+            <i class="bi bi-folder"></i> 当前栏目筛选：
+            <a href="/" class="alert-link">清除</a>
+        </div>
+        {% endif %}
+        
+        {% for article in articles %}
+        <article class="card mb-4 shadow-sm">
+            {% if article.cover_image %}
+            <img src="{{ article.cover_image }}" class="card-img-top" alt="{{ article.title }}" style="max-height: 300px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h2 class="card-title h4">
+                    {% if article.is_top %}
+                    <i class="bi bi-pin-angle-fill text-warning"></i>
+                    {% endif %}
+                    <a href="/article/{{ article.slug }}" class="text-decoration-none">{{ article.title }}</a>
+                </h2>
+                {% if article.summary %}
+                <p class="card-text text-muted">{{ article.summary }}</p>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        {% if article.column %}
+                        <a href="/column/{{ article.column.slug }}" class="badge bg-info text-decoration-none">{{ article.column.name }}</a>
+                        {% endif %}
+                        <small class="text-muted ms-2">
+                            <i class="bi bi-eye"></i> {{ article.view_count }}
+                        </small>
+                    </div>
+                    <small class="text-muted">
+                        {{ article.published_at.strftime('%Y-%m-%d') if article.published_at else article.created_at.strftime('%Y-%m-%d') }}
+                    </small>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-4 text-muted"></i>
+            <p class="text-muted mt-3">暂无文章</p>
+        </div>
+        {% endfor %}
+        
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if current_page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page - 1 }}{% if filter_column %}&column_id={{ filter_column }}{% endif %}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for p in range(1, total_pages + 1) %}
+                    {% if p == current_page %}
+                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% elif p == 1 or p == total_pages or (p >= current_page - 2 and p <= current_page + 2) %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ p }}{% if filter_column %}&column_id={{ filter_column }}{% endif %}">{{ p }}</a>
+                    </li>
+                    {% elif p == current_page - 3 or p == current_page + 3 %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if current_page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page + 1 }}{% if filter_column %}&column_id={{ filter_column }}{% endif %}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Site Info -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">{{ site_title }}</h5>
+                {% if site_description %}
+                <p class="card-text text-muted">{{ site_description }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Columns -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-folder"></i> 栏目导航
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for column in columns %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="/column/{{ column.slug }}" class="text-decoration-none">{{ column.name }}</a>
+                        <span class="badge bg-secondary rounded-pill">{{ column.article_count }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Search -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-search"></i> 搜索
+            </div>
+            <div class="card-body">
+                <form action="/search" method="get">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="q" placeholder="搜索文章...">
+                        <button class="btn btn-primary" type="submit">搜索</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

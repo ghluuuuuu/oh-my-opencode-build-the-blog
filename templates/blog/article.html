@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - {{ site_title }}{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="{{ article.title }}">
+<meta property="og:description" content="{{ article.summary }}">
+{% if article.cover_image %}
+<meta property="og:image" content="{{ article.cover_image }}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <article class="card shadow-sm">
+            {% if article.cover_image %}
+            <img src="{{ article.cover_image }}" class="card-img-top" alt="{{ article.title }}" style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <header class="mb-4">
+                    <h1 class="h2">{{ article.title }}</h1>
+                    <div class="text-muted mb-3">
+                        {% if article.column %}
+                        <a href="/column/{{ article.column.slug }}" class="badge bg-info text-decoration-none">{{ article.column.name }}</a>
+                        {% endif %}
+                        <span class="ms-2">
+                            <i class="bi bi-calendar"></i> 
+                            {{ article.published_at.strftime('%Y-%m-%d %H:%M') if article.published_at else article.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </span>
+                        <span class="ms-2">
+                            <i class="bi bi-eye"></i> {{ article.view_count }}
+                        </span>
+                    </div>
+                </header>
+                
+                <div class="article-content">
+                    {{ article.content_html|safe }}
+                </div>
+            </div>
+        </article>
+        
+        <!-- Comments Section -->
+        <section class="card mt-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-chat-dots"></i> 评论 ({{ comments|length }})
+            </div>
+            <div class="card-body">
+                <!-- Comment Form -->
+                <form action="/article/{{ article.slug }}/comment" method="post" class="mb-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="author_name" class="form-label">昵称 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="author_name" name="author_name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="author_email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" id="author_email" name="author_email">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">评论内容 <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="content" name="content" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> 发表评论
+                    </button>
+                </form>
+                
+                <!-- Comments List -->
+                {% for comment in comments %}
+                <div class="border-top pt-3 mt-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ comment.author_name }}</strong>
+                        <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </div>
+                    <p class="mb-0 mt-2">{{ comment.content }}</p>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">暂无评论，来发表第一条评论吧！</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Author Info -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">关于作者</h5>
+                <p class="card-text text-muted">{{ site_description }}</p>
+            </div>
+        </div>
+        
+        <!-- Share -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header">
+                <i class="bi bi-share"></i> 分享文章
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button onclick="copyLink()" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-link-45deg"></i> 复制链接
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        alert('链接已复制到剪贴板');
+    });
+}
+</script>
+{% endblock %}

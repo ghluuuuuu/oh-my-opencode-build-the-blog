@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理后台{% endblock %}{% if site_config is defined %} - {{ site_config.site_title }}{% endif %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/static/css/admin.css" rel="stylesheet">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="bg-dark">
+            <div class="sidebar-header">
+                <h3><i class="bi bi-journal-text"></i> 博客管理</h3>
+            </div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.url.path == '/admin' %}active{% endif %}" href="/admin">
+                        <i class="bi bi-speedometer2"></i> 仪表盘
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/columns' in request.url.path %}active{% endif %}" href="/admin/columns">
+                        <i class="bi bi-folder"></i> 栏目管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/articles' in request.url.path %}active{% endif %}" href="/admin/articles">
+                        <i class="bi bi-file-text"></i> 文章管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/comments' in request.url.path %}active{% endif %}" href="/admin/comments">
+                        <i class="bi bi-chat-dots"></i> 评论管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/settings' in request.url.path %}active{% endif %}" href="/admin/settings">
+                        <i class="bi bi-gear"></i> 站点设置
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/admin/statistics' in request.url.path %}active{% endif %}" href="/admin/statistics">
+                        <i class="bi bi-bar-chart"></i> 访问统计
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <a href="/" target="_blank" class="btn btn-sm btn-outline-light me-2">
+                    <i class="bi bi-eye"></i> 查看站点
+                </a>
+                <a href="/admin/auth/logout" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-box-arrow-right"></i> 退出
+                </a>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarCollapse" class="btn btn-dark d-md-none">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <span class="navbar-brand ms-3">
+                        {% block page_header %}仪表盘{% endblock %}
+                    </span>
+                    <div class="ms-auto">
+                        <span class="text-muted">
+                            <i class="bi bi-person-circle"></i> {{ admin.username }}
+                        </span>
+                    </div>
+                </div>
+            </nav>
+
+<!-- Main Content Area -->
+            <div class="container-fluid p-4">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarCollapse')?.addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+    </script>
+    {% block extra_script %}{% endblock %}
+</body>
+</html>

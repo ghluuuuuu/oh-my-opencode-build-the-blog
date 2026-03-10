@@ -1,0 +1,183 @@
+{% extends "admin/base.html" %}
+
+{% block page_header %}仪表盘{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Stats Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">
+                            文章总数
+                        </div>
+                        <div class="h5 mb-0 fw-bold">{{ stats.total_articles }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-file-text fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-success text-uppercase mb-1">
+                            已发布文章
+                        </div>
+                        <div class="h5 mb-0 fw-bold">{{ stats.published_articles }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-info text-uppercase mb-1">
+                            评论总数
+                        </div>
+                        <div class="h5 mb-0 fw-bold">{{ stats.total_comments }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-chat-dots fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">
+                            待审核评论
+                        </div>
+                        <div class="h5 mb-0 fw-bold">{{ stats.pending_comments }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="bi bi-hourglass-split fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Visit Stats -->
+    <div class="col-xl-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header fw-bold">
+                <i class="bi bi-bar-chart"></i> 访问统计
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-3">
+                        <h4 class="text-primary">{{ stats.today }}</h4>
+                        <small class="text-muted">今日访问</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-success">{{ stats.week }}</h4>
+                        <small class="text-muted">本周访问</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-info">{{ stats.month }}</h4>
+                        <small class="text-muted">本月访问</small>
+                    </div>
+                    <div class="col-3">
+                        <h4 class="text-warning">{{ stats.total }}</h4>
+                        <small class="text-muted">总访问量</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Comments -->
+    <div class="col-xl-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header fw-bold">
+                <i class="bi bi-hourglass-split"></i> 待审核评论
+                {% if stats.pending_comments > 0 %}
+                <span class="badge bg-warning text-dark ms-2">{{ stats.pending_comments }}</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if stats.pending_comments > 0 %}
+                <p class="text-muted">有 {{ stats.pending_comments }} 条评论等待审核</p>
+                <a href="/admin/comments?is_approved=false" class="btn btn-primary btn-sm">
+                    <i class="bi bi-eye"></i> 去审核
+                </a>
+                {% else %}
+                <p class="text-muted mb-0">暂无待审核评论</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Articles -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header fw-bold">
+                <i class="bi bi-clock-history"></i> 最近文章
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for article in recent_articles %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="/admin/articles/{{ article.id }}/edit">{{ article.title }}</a>
+                        <span class="badge bg-{% if article.status == 'published' %}success{% else %}secondary{% endif %}">
+                            {{ article.status }}
+                        </span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted">暂无文章</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header fw-bold">
+                <i class="bi bi-lightning"></i> 快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/admin/articles/create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> 发布新文章
+                    </a>
+                    <a href="/admin/columns/create" class="btn btn-outline-primary">
+                        <i class="bi bi-folder-plus"></i> 添加新栏目
+                    </a>
+                    <a href="/admin/settings" class="btn btn-outline-secondary">
+                        <i class="bi bi-gear"></i> 站点设置
+                    </a>
+                    <a href="/" target="_blank" class="btn btn-outline-info">
+                        <i class="bi bi-eye"></i> 查看前台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

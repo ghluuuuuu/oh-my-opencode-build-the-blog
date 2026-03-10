@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+
+{% block page_header %}站点设置{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear"></i> 基本设置</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="site_title" class="form-label">站点标题</label>
+                        <input type="text" class="form-control" id="site_title" name="site_title" 
+                               value="{{ config.site_title }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="site_description" class="form-label">站点描述</label>
+                        <textarea class="form-control" id="site_description" name="site_description" rows="2">{{ config.site_description }}</textarea>
+                        <small class="text-muted">用于 SEO 描述</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="site_keywords" class="form-label">站点关键词</label>
+                        <input type="text" class="form-control" id="site_keywords" name="site_keywords" 
+                               value="{{ config.site_keywords }}">
+                        <small class="text-muted">多个关键词用逗号分隔</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="posts_per_page" class="form-label">每页文章数</label>
+                        <input type="number" class="form-control" id="posts_per_page" name="posts_per_page" 
+                               value="{{ config.posts_per_page }}" min="1" max="100">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="footer_text" class="form-label">页脚文字</label>
+                        <textarea class="form-control" id="footer_text" name="footer_text" rows="2">{{ config.footer_text }}</textarea>
+                        <small class="text-muted">支持 HTML</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> 保存设置
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> 系统信息</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>系统版本</span>
+                        <span class="text-muted">1.0.0</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>框架</span>
+                        <span class="text-muted">FastAPI</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>数据库</span>
+                        <span class="text-muted">SQLite</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>前端框架</span>
+                        <span class="text-muted">Bootstrap 5</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card shadow mt-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> 快捷操作</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/admin/statistics" class="btn btn-outline-primary">
+                        <i class="bi bi-bar-chart"></i> 查看统计
+                    </a>
+                    <a href="/" target="_blank" class="btn btn-outline-info">
+                        <i class="bi bi-eye"></i> 查看前台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

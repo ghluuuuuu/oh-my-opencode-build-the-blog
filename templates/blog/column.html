@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ column.name }} - {{ site_title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="alert alert-info mb-4">
+            <h4 class="alert-heading"><i class="bi bi-folder"></i> {{ column.name }}</h4>
+            {% if column.description %}
+            <p class="mb-0">{{ column.description }}</p>
+            {% endif %}
+        </div>
+        
+        {% for article in articles %}
+        <article class="card mb-4 shadow-sm">
+            {% if article.cover_image %}
+            <img src="{{ article.cover_image }}" class="card-img-top" alt="{{ article.title }}" style="max-height: 250px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h2 class="card-title h5">
+                    {% if article.is_top %}
+                    <i class="bi bi-pin-angle-fill text-warning"></i>
+                    {% endif %}
+                    <a href="/article/{{ article.slug }}" class="text-decoration-none">{{ article.title }}</a>
+                </h2>
+                {% if article.summary %}
+                <p class="card-text text-muted">{{ article.summary }}</p>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="bi bi-eye"></i> {{ article.view_count }}
+                    </small>
+                    <small class="text-muted">
+                        {{ article.published_at.strftime('%Y-%m-%d') if article.published_at else article.created_at.strftime('%Y-%m-%d') }}
+                    </small>
+                </div>
+            </div>
+        </article>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-4 text-muted"></i>
+            <p class="text-muted mt-3">该栏目暂无文章</p>
+        </div>
+        {% endfor %}
+        
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if current_page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page - 1 }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for p in range(1, total_pages + 1) %}
+                <li class="page-item {% if p == current_page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                </li>
+                {% endfor %}
+                
+                {% if current_page < total_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ current_page + 1 }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Columns -->
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-folder"></i> 栏目导航
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for c in columns %}
+                    <li class="list-group-item {% if c.id == column.id %}active{% endif %}">
+                        <a href="/column/{{ c.slug }}" class="text-decoration-none {% if c.id == column.id %}text-white{% endif %}">{{ c.name }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
